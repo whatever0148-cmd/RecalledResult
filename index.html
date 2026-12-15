@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>The Recalled Result</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192840;--blue:#2949ad;--green:#11624e;--line:#c6cbc9;--red:#a23624;--paper:#fffef8}
+body{margin:0;background:#f3f2eb;color:var(--ink);font:16px/1.48 "Avenir Next",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1110px,92%);margin:auto;padding-bottom:42px}
+header,footer,.row,.identity,.controls,.step{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:21px 0;border-bottom:1px solid var(--ink);font-size:14px}
+.identity{gap:10px;font-weight:650}
+svg{vertical-align:middle}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.mark,.status{font-family:Baskerville,"Iowan Old Style",Georgia,serif;font-weight:400;line-height:1.06}
+h1{font-size:clamp(45px,6.6vw,86px);letter-spacing:-.04em;margin:35px 0 10px}
+i{color:var(--blue)}
+.intro{font-size:18px;max-width:68ch}
+.step{background:var(--ink);color:white;padding:22px 28px;margin:30px 0 22px}
+h2{font-size:30px;margin-bottom:5px}
+.step p{color:#d6dfeb;font-size:15px}
+button,select,summary{font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:inherit}
+button,select{border:1px solid var(--line);border-radius:5px;min-height:44px;background:transparent;padding:8px 13px}
+button:hover,select:hover{background:#e8ecf7}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #cc7419;outline-offset:3px}
+.step button{background:#c7efca;color:var(--ink);border:0;white-space:nowrap;padding:12px 20px;font-size:15px}
+.step button:hover{background:white}
+.controls{gap:8px}
+.review{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+article{min-width:0;background:var(--paper);border:1px solid var(--line);padding:22px 26px 15px}
+h3{font-size:30px;letter-spacing:-.025em}
+.sheet{display:flex;align-items:center;justify-content:space-between;border-block:1px solid var(--line);margin:16px 0;padding:15px 0;gap:7px}
+small,footer,.sub{color:#4c5868;font-size:14px}
+.mark{display:block;font-size:65px;letter-spacing:-.04em;margin-top:6px}
+.mark span{font-size:24px;letter-spacing:0;color:#526076}
+.seal{width:116px;color:var(--blue);flex:none}
+.status{font-size:27px;display:flex;align-items:center;gap:9px;color:var(--green)}
+.bad{color:var(--red)}
+.sub{margin:6px 0 12px}
+details{border-top:1px solid var(--line);margin-top:14px;padding:13px 0 0}
+summary{color:var(--blue);padding-bottom:4px}
+code{display:block;overflow-wrap:anywhere;font-size:12px;margin:5px 0 10px}
+details p{font-size:14px}
+details button{margin:8px 5px 3px 0}
+footer{padding:16px 0;align-items:baseline}
+footer button{border:none;text-decoration:underline;text-underline-offset:4px;white-space:nowrap;padding:5px}
+#notice:empty{display:none}
+#notice{margin:-6px 0 18px;font-weight:600;color:var(--red)}
+#log{margin:0;padding:0;list-style:none}
+#log li{display:inline}
+#log li+li:before{content:" / ";padding:0 5px}
+::selection{background:#c7efca;color:var(--ink)}
+@media(max-width:850px){.step{align-items:start;flex-direction:column}.seal{width:86px}article{padding:17px}.review{gap:12px}.row{flex-wrap:wrap}}
+@media(max-width:700px){main{width:91%}.review{grid-template-columns:1fr}.step{padding:18px;margin:22px 0 14px}.controls{flex-wrap:wrap}header{font-size:12px;padding:14px 0}.identity{gap:6px}h1{margin-top:22px}.intro{font-size:16px}h3{font-size:26px}select{padding:6px}.sheet{margin:12px 0;padding:10px 0}.mark{font-size:52px}.seal{width:82px}footer{flex-wrap:wrap}.step button{padding:11px 14px}}
+</style>
+<main>
+<header><div class="identity"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#2949ad" stroke-width="2"><path d="M2 8h20v22H2zM6 5h19v22M10 2h19v22M6 18l4 4 8-9"/></svg>Assessment office</div><span>Offline demo · Synthetic data</span></header>
+<h1>The <i>Recalled</i> Result</h1>
+<p class="intro">Two reviewers have the same signed result. A question was missed during marking. Which copy can they use?</p>
+<section class="step" aria-live="polite" id="step">Checking both copies…</section>
+<p role="alert" id="notice"></p>
+<div class="review"><article id="A"></article><article id="B"></article></div>
+<footer><ol id="log" aria-label="Office history"></ol><button id="reset">Restart demo</button></footer>
+<small>All checks run on this device. No Stellar network has been checked.</small>
+<details>
+<summary>Stellar Testnet · Build an unsigned draft offline</summary>
+<p>This separate fictional office starts recalled. Its simulated changes persist in shared browser storage. No signing or submission. Any signing would require an external Testnet signer.</p>
+<select id="proposal" aria-label="Proposed office change"><option value="1">Publish 84</option><option value="2">Publish 86</option><option value="recall">Recall</option></select>
+<button id="prepare">Build unsigned XDR</button><button id="simulate" disabled>Apply to local simulation</button>
+<p role="status" id="simulation"></p><code id="envelope" style="white-space:pre-wrap"></code>
+</details>
+</main>
+<script>
+const issuer={"kty":"EC","x":"w4F2nmpdzbqG3ZMJXZ7KJPfLKh09P4T5ZNP5M77VUyE","y":"Zf24E522nBBqKX-14m_CmDMnpU5L2K7YpNF8GIFdo74","crv":"P-256"}
+const records=[
+  {
+    "data": {
+      "assessment": "Ecology 204",
+      "issuer": "Assessment office",
+      "revision": 1,
+      "mark": 72
+    },
+    "digest": "4d1a276647bd6db371966f05f339a6b0e710ebaf09a964c33c2fd1aea8bfc8a0",
+    "signature": "kIYd3lQ+msVlFnqw61XeBWZvAINL/oAsvn+Y3+QbD2ts374HyW/6lSb2MUrRTUC9us/YyXj5CelSB618YCD0yA=="
+  },
+  {
+    "data": {
+      "assessment": "Ecology 204",
+      "issuer": "Assessment office",
+      "revision": 2,
+      "mark": 84
+    },
+    "digest": "4792c3d9c4fbe155aa79c7c5b5b810b032ce21dbbd7cf7faabd7ecf7a3e7b2ec",
+    "signature": "4tEyPjtxfjRQqSKyWtnd7PSoUxMTJ2QE2eNzki6P1MerAFZ3oHwHaFCUtqchRRLzJFtDr9ZsFio/73/2g/xmow=="
+  },
+  {
+    "data": {
+      "assessment": "Ecology 204",
+      "issuer": "Assessment office",
+      "revision": 2,
+      "mark": 86
+    },
+    "digest": "fa6e4c6fa331c7bb66f96d089064e0b3652f12ef12367acbbf34fd76901331f2",
+    "signature": "Rga3yJUAcH7tAGMCQnVYtjhyItFpLftVHg6hKD4ysGwCFkfixfHtMRQoh62o0so2HLF/cxhfOE1hO59Xw8a/vQ=="
+  }
+]
+const $=id=>document.getElementById(id)
+const seal='<svg class="seal" aria-hidden="true" viewBox="-60 -60 120 120" fill="none" stroke="currentColor">'+
+ Array.from({length:36},(_,i)=>'<ellipse rx="54" ry="35" stroke-width=".52" transform="rotate('+5*i+')"/>').join('')+
+ '<circle r="32"/><circle r="29" stroke-width=".5"/><path d="M0 19V-8M0 8Q-16 8 -16 -9Q0 -8 0 8M0 1Q17 1 17 -16Q0 -16 0 1M-10 19H10" stroke-width="2"/></svg>'
+let head,copies,history,epoch=0,conflict
+function reset(){
+ document.querySelectorAll("details").forEach(d=>d.open=false)
+ head=0; copies={A:[0,'' ],B:[0,'']}; history=['Revision 1 issued']; conflict=false
+ render()
+}
+function publish(expected,next){
+ if(head!==expected){conflict=true;render();return}
+ head=next
+ history.push(next===null?'Revision 1 recalled':'Revision 2 issued with '+records[next].data.mark+' marks')
+ render()
+}
+function action(label,id,run){
+ const b=document.createElement('button')
+ b.textContent=label;b.id=id;b.onclick=run
+ $('actions').append(b)
+}
+async function render(){
+ const token=++epoch
+ const [title,detail]=head===0?['Recall the result','Withdraw revision 1 from both reviewers while the office checks the mark.']:
+ head===null?['Choose a correction','Two editors started from the same recall. Publish one mark, then try the other.']:
+ ['Check the replacement','Select revision 2 for each reviewer. Compare it with the recalled copy.']
+ $('step').innerHTML='<div><h2>'+title+'</h2><p>'+detail+'</p></div><div class="controls" id="actions"></div>'
+ if(head===0)action('Recall revision 1','recall',()=>publish(0,null))
+ else if(head===null)for(const n of [1,2])action('Publish '+records[n].data.mark,'draft'+n,()=>publish(null,n))
+ else if(!conflict)action('Try competing mark '+records[3-head].data.mark,'race',()=>publish(null,3-head))
+ $('notice').textContent=conflict?'Edit blocked. The other draft used the old record. Revision 2 stays at '+records[head].data.mark+' marks.':''
+ $('log').innerHTML=history.map(x=>'<li>'+x+'</li>').join('')
+ const checks=await Promise.all(['A','B'].map(id=>review(id,token)))
+ if(token===epoch && head>0 && checks.every(Boolean)){
+ $('step').querySelector('h2').textContent='Both reviewers agree'
+ $('step').querySelector('p').textContent='Use revision 2 with '+records[head].data.mark+' marks. Both copies match the office record.'
+ }
+}
+async function verify(record,data,signature){
+ const bytes=new TextEncoder().encode(JSON.stringify(data))
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+ const key=await crypto.subtle.importKey('jwk',issuer,{name:'ECDSA',namedCurve:'P-256'},false,['verify'])
+ const valid=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,signature,bytes)
+ return {digest,valid,match:digest===record.digest}
+}
+async function review(id,token){
+ const el=$(id),[index,test]=copies[id],record=records[index],data={...record.data}
+ const signature=Uint8Array.from(atob(record.signature),c=>c.charCodeAt(0))
+ if(test==='mark')data.mark++
+ if(test==='signature')signature[0]^=1
+ const open=el.querySelector('details')?.open || false
+ el.innerHTML='<div class="row"><h3>Reviewer '+id+'</h3>'+
+ (head>0?'<select aria-label="Reviewer '+id+' copy"><option value="0">Revision 1</option><option value="'+head+'">Revision 2</option></select>':'<strong>Revision 1</strong>')+
+ '</div><div class="sheet"><div><strong>'+data.assessment+'</strong><br><small>Written assessment</small><b class="mark">'+data.mark+'<span> / 100</span></b></div>'+seal+'</div><div class="result" role="status">Checking…</div><details><summary>Inspect proof</summary><div class="proof"></div></details>'
+ const select=el.querySelector('select')
+ if(select){
+ select.value=index
+ select.onchange=()=>{copies[id]=[Number(select.value),''];render();el.querySelector('select').focus()}
+ }
+ const details=el.querySelector('details')
+ details.open=!!open
+ const result=el.querySelector('.result')
+ try{
+ const {digest,valid,match}=await verify(record,data,signature)
+ if(epoch!==token)return
+ const current=valid&&match&&head!==null&&digest===records[head].digest
+ const label=!match?'Mark changed':!valid?'Invalid signature':current?'Current':'Recalled'
+ const message=!match?'The content differs from the signed copy.':!valid?'The issuer signature failed. Discard this copy.':current?'Digest and issuer signature match.':'Genuine signature. This copy is no longer valid.'
+ result.innerHTML='<div class="status '+(current?'':'bad')+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="'+(current?'M7 12l3 3 7-7':'M7 12h10')+'"/></svg>'+label+'</div><p class="sub">'+message+'</p>'
+ const proof=el.querySelector('.proof')
+ proof.innerHTML='<p>Issuer signature · '+(valid?'Valid':'Failed')+'<br>SHA 256 · '+(match?'Match':'Mismatch')+'</p><small>Copy digest</small><code>'+digest+'</code><small>Current office digest</small><code>'+(head===null?'None during recall':records[head].digest)+'</code>'
+ for(const [mode,label] of test?[['','Restore copy']]:[['mark','Change mark'],['signature','Damage signature']]){
+ const b=document.createElement('button')
+ b.textContent=label;b.onclick=()=>{copies[id]=[index,mode];render();detailsFocus(el)}
+ proof.append(b)
+ }
+ return current
+ }catch{if(token===epoch)result.textContent='Cannot verify. Open in a browser with Web Crypto.'}
+}
+function detailsFocus(el){el.querySelector('summary').focus({preventScroll:true})}
+$('reset').onclick=reset
+reset()
+</script>
+<script src="./testnet.js"></script>
+<script>
+if(typeof setupTestnetDemo==='function') setupTestnetDemo(records,$)
+else $('simulation').textContent='Local Testnet script unavailable.'
+</script></html>
