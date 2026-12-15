@@ -4,6 +4,16 @@ Two reviewers need to know which assessment mark they can use after a correction
 
 ## How to run
 
+Run `node check-receipts.mjs` with Node 24 from the repository root. No installation, wallet or environment variables are needed. The script reads Stellar Testnet, checks the issuer, operation, ledger order and digest for each change, then compares the current record with the signed copies.
+
+[Original 72](https://horizon-testnet.stellar.org/transactions/a42a168feeca5e6d8410426cc45872ce1d2d9d152ae8f7ce70cc6568f91cd990/operations) · [Recall](https://horizon-testnet.stellar.org/transactions/6371f72dc78051cef3b6090bc65ee0222edae68753b77c46c006b023cb2d9ac1/operations) · [Correction 84](https://horizon-testnet.stellar.org/transactions/5aa76658b5392da3f62fdbbc04886fce2af315854d0e0bcfa18ef80d7d6147d5/operations)
+
+These transactions used a disposable Testnet account with a nonexportable in-memory signing key. Only synthetic digests and a recall marker went on chain. This is a demonstration of one publisher, not a production registrar. The publisher controls the sequence. Stellar does not enforce a university correction policy. Testnet resets can remove history.
+
+For a new disposable run, copy the sources into a separate directory without qa/receipts.json, create the qa directory and run `node publish-demo.mjs --disposable-testnet`. This uses Friendbot and sends three Testnet operations. The private key is never exported. Existing receipts are protected.
+
+## Offline walkthrough
+
 1. Open index.html in a recent browser with Web Crypto. The page works offline without installation.
 2. Click **Recall revision 1**. Both copies still pass the signature check. Neither is current.
 3. Click **Publish 84**. Click **Try competing mark 86**. The first correction stands.
@@ -45,9 +55,9 @@ Keep the original expected snapshot and compare it with an independently refresh
 
 [Default sequence rules](https://developers.stellar.org/docs/learn/fundamentals/transactions/operations-and-transactions) require the next issuer sequence. Two drafts from the same version cannot both consume it. An unrelated issuer transaction can also invalidate a draft. Manage Data has no atomic value comparison. The value check runs locally and relies on all writers using the issuer as transaction source. A different authorized transaction source could change the entry without advancing the issuer sequence. Discard stale drafts and review again.
 
-The [unsigned XDR](https://github.com/stellar/stellar-xdr/blob/master/Stellar-transaction.x) carries no network identifier. The signing hash binds the draft to the fixed [Testnet passphrase](https://developers.stellar.org/docs/networks). Any external signer must independently enforce Testnet, decode and check all fields, confirm the trusted issuer, fresh state and intended result, and recompute the signing hash. This project has no signer, wallet or submitter. A local hash supplies no network evidence.
+The [unsigned XDR](https://github.com/stellar/stellar-xdr/blob/master/Stellar-transaction.x) carries no network identifier. The signing hash binds the draft to the fixed [Testnet passphrase](https://developers.stellar.org/docs/networks). Any external signer must independently enforce Testnet, decode and check all fields, confirm the trusted issuer, fresh state and intended result, and recompute the signing hash. The offline page does not sign or submit. A local hash supplies no network evidence.
 
-The optional Node functions `readTestnetSnapshot(account, request)` and `compareTestnet(account, digest, request)` default to a Horizon Testnet account GET. Tests inject responses. The page never calls them. Horizon returns Base64 account data and cannot establish trust in the demo signing key or guarantee freshness. The Horizon network identity and ledger were read live. Office writes remain untested.
+The optional Node functions `readTestnetSnapshot(account, request)` and `compareTestnet(account, digest, request)` default to a Horizon Testnet account GET. Tests inject responses. The page never calls them. Horizon returns Base64 account data and cannot establish trust in the demo signing key or guarantee freshness. The Horizon network identity and ledger were read live. The live run is documented above.
 
 ## Checks completed
 

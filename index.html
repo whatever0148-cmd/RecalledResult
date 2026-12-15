@@ -61,7 +61,7 @@ footer button{border:none;text-decoration:underline;text-underline-offset:4px;wh
 <p role="alert" id="notice"></p>
 <div class="review"><article id="A"></article><article id="B"></article></div>
 <footer><ol id="log" aria-label="Office history"></ol><button id="reset">Restart demo</button></footer>
-<small>All checks run on this device. No Stellar network has been checked.</small>
+<small>The exercise above runs locally. See the separate live Testnet receipts below.</small>
 <details>
 <summary>Stellar Testnet · Build an unsigned draft offline</summary>
 <p>This separate fictional office starts recalled. Its simulated changes persist in shared browser storage. No signing or submission. Any signing would require an external Testnet signer.</p>
@@ -69,7 +69,10 @@ footer button{border:none;text-decoration:underline;text-underline-offset:4px;wh
 <button id="prepare">Build unsigned XDR</button><button id="simulate" disabled>Apply to local simulation</button>
 <p role="status" id="simulation"></p><code id="envelope" style="white-space:pre-wrap"></code>
 </details>
-</main>
+<details><summary>Stellar Testnet · Inspect three recorded changes</summary>
+<p>The demo office published 72, recalled that result and published 84. Only the digest or recall marker was written. Open each record on Horizon.</p>
+<p style="display:flex;gap:18px;flex-wrap:wrap"><a href="https://horizon-testnet.stellar.org/transactions/a42a168feeca5e6d8410426cc45872ce1d2d9d152ae8f7ce70cc6568f91cd990/operations" target="_blank" rel="noreferrer">Original 72 ↗</a><a href="https://horizon-testnet.stellar.org/transactions/6371f72dc78051cef3b6090bc65ee0222edae68753b77c46c006b023cb2d9ac1/operations" target="_blank" rel="noreferrer">Recall ↗</a><a href="https://horizon-testnet.stellar.org/transactions/5aa76658b5392da3f62fdbbc04886fce2af315854d0e0bcfa18ef80d7d6147d5/operations" target="_blank" rel="noreferrer">Correction 84 ↗</a></p>
+<p>Run <code>node check-receipts.mjs</code> to verify the signatures and compare the current office record with these transactions. Testnet history can expire.</p></details></main>
 <script>
 const issuer={"kty":"EC","x":"w4F2nmpdzbqG3ZMJXZ7KJPfLKh09P4T5ZNP5M77VUyE","y":"Zf24E522nBBqKX-14m_CmDMnpU5L2K7YpNF8GIFdo74","crv":"P-256"}
 const records=[
